@@ -233,6 +233,14 @@ Line of sight reads the same Mapterhorn tiles directly (zoom 12, decoded
 in the browser, at most 30 tiles cached). Copernicus GLO-30 is a surface
 model: buildings and forest canopy count as terrain.
 
+Offline (2026-12-06): the service worker (`src/pwa/sw.ts`) keeps every
+OpenFreeMap and Mapterhorn file a visitor's browser loads, up to 1000
+entries (oldest dropped), so map areas seen online also show offline.
+Tiles, glyphs and sprites have fixed URLs and are served from that copy,
+which also spares the free servers repeat requests. URLs with no file
+extension (the style, the TileJSON whose dated tile path rotates) go to the
+network first. A new map service needs its host added there to work offline.
+
 ### Stops (planning page, 2026-11-15)
 
 `scripts/stops/build.ts` reads the same Mapterhorn tiles in Node, decoded

@@ -4,6 +4,7 @@
 import '../styles/base.css';
 import Taskbar from '../components/win95/Taskbar.astro';
 import { site } from '../site';
+import { APPLE_TOUCH_ICON } from '../lib/pwa/manifest';
 
 interface Props {
   /** Page title; the site name is appended. Omit on the home page. */
@@ -36,9 +37,25 @@ const fullTitle = title ? `${title} · ${site.name}` : site.name;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content={`${site.author.name}, ${site.author.callsign}`} />
-    <meta name="theme-color" content="#008080" />
+    <meta name="theme-color" content={site.color} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href={APPLE_TOUCH_ICON} />
+    <meta name="apple-mobile-web-app-title" content={site.shortName} />
     {noindex && <meta name="robots" content="noindex" />}
+    {/* The service worker (src/pwa/sw.ts) exists only in builds. `astro dev` and
+        `astro preview` share a port, so dev pages drop one left by preview. */}
+    {
+      import.meta.env.PROD ? (
+        <script is:inline>
+          if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
+        </script>
+      ) : (
+        <script is:inline>
+          navigator.serviceWorker?.getRegistrations().then((rs) => rs.forEach((r) => r.unregister()));
+        </script>
+      )
+    }
   </head>
   <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>

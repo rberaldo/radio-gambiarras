@@ -144,6 +144,11 @@ export function iconGrid(name: IconName): readonly string[] {
   return icons[name];
 }
 
+/** The color of a palette character, or undefined for transparency. */
+export function paletteColor(ch: string): string | undefined {
+  return palette[ch];
+}
+
 /** Valid palette characters, for tests. */
 export const paletteChars = new Set(['.', ...Object.keys(palette)]);
 

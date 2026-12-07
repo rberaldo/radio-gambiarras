@@ -773,6 +773,35 @@ by name or code, see it large, and learn how to type it.
   `available`. Review: keyboard, phone, Safari engine, axe. The user signs
   off.
 
+## M5 — Installable and offline
+
+Asked for by the user on 2026-12-06 (it was "offline use" under Ideas).
+
+- [x] **M5.1 Web app manifest.** Done 2026-12-06. `/manifest.webmanifest`
+  is built from `src/site.ts` and the registry (`src/lib/pwa/manifest.ts`):
+  standalone display, desktop teal, one shortcut per available tool. Icons
+  are rasterized from the pixel grids at build time (`src/lib/pwa/png.ts`,
+  `/icons/*.png`): 192 and 512 for any purpose, maskable versions inside
+  the safe circle, a 180 px apple-touch-icon, 96 px shortcut icons. New
+  `site.shortName` ("Gambiarras") for the home screen.
+  Done when: Chromium reports no installability or manifest errors.
+- [x] **M5.2 Offline.** Done 2026-12-06. `src/pwa/integration.ts` bundles
+  `src/pwa/sw.ts` into `dist/sw.js` after each build, with every built file
+  and a content hash (`src/lib/pwa/precache.ts`; skips `/componentes`, the
+  404 page and `.txt` files). Pages are network first (4 s, then the kept
+  copy), other site files come from the cache, and an update downloads only
+  the files whose hash changed. Map tiles, fonts and sprites from
+  OpenFreeMap and Mapterhorn are kept as they are seen (cap 1000 entries,
+  oldest dropped); the style and the tile index go to the network first.
+  Verified in Chromium and WebKit with the preview server stopped and the
+  browser offline: every page, callsign search, APRS, repeater list and the
+  map areas seen before all work; an update fetched only the changed page.
+- [ ] **M5.3 Check on real devices (user).** After deploying: install from
+  Safari on the iPhone (Compartilhar → Adicionar à Tela de Início) and from
+  Chrome on Android or desktop; use it in airplane mode. Watch the bottom of
+  the screen in the installed iPhone app: the taskbar may sit under the home
+  indicator (the viewport does not use `viewport-fit=cover`).
+
 ## Ideas / later
 
 Not planned. Move one into a milestone only when the user asks.
@@ -793,8 +822,9 @@ Not planned. Move one into a milestone only when the user asks.
   symbol.
 - Repeaters: DMR details from RadioID or BrandMeister (check their terms
   first); other bands; other export formats; a "repeaters near me" view.
-- Site: a search box on the landing page once there are many tools; offline
-  use; a changelog page.
+- Site: a search box on the landing page once there are many tools; a
+  changelog page; a "Copiar link" button for sharing a view from the
+  installed app, which has no address bar.
 - Desktop widget for the next ISS pass (time and peak elevation), studied
   2026-11-11. Grayed until location is granted; clicking it asks for
   permission (decided), and if refused it stays gray with a note on how to
@@ -833,3 +863,5 @@ Not planned. Move one into a milestone only when the user asks.
 | 2026-11-15 | Field vetting: quick mode by distance on the sheet, plus a hidden planning page ranking precomputed stops (horizon from relief, `sharp` in scripts only) by the repeaters they reach that need a check. |
 | 2026-11-15 | Vetting: new result "ouvida" (heard on the air, did not open): counts as checked and on the air, and keeps the failed test on the same day. |
 | 2026-11-15 | Vetting: checks no longer say how they were made (own test, listening, report); the result and where from are enough. Older overlay entries keep their wording. |
+| 2026-12-06 | Installable web app: manifest and icons generated from `site.ts`, the registry and the pixel icons; standalone display. |
+| 2026-12-06 | Offline: the whole site is kept by a service worker on the first visit (about 4 MB); map areas already seen are kept too (cap 1000 tiles). |

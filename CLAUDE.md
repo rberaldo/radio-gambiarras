@@ -96,6 +96,15 @@ Modern amenities are not optional:
   virtualized.
 - Respect `prefers-reduced-motion`. No trackers, no third-party fonts.
 
+## Installable and offline
+
+The site is an installable web app that works offline (ROADMAP M5). The
+manifest and icons are generated from `src/site.ts`, the registry and the
+pixel icons; the service worker (`src/pwa/sw.ts`, bundled after each build by
+`src/pwa/integration.ts`) keeps every built file. A new tool or page is
+covered with no extra work. Anything a tool fetches from another host does
+not work offline unless that host is handled in `src/pwa/sw.ts`.
+
 ## Data
 
 - Datasets are produced by scripts in `scripts/<dataset>/` that download from
