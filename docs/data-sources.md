@@ -78,6 +78,9 @@ Cloudflare caches the file for up to 4 hours. Anatel rebuilds it around
   it is old.
 - **Renamed member:** it was `Estacoes_PY.csv` in April 2025. Fail loudly
   when the member or a column is missing.
+- **Moved member:** in December 2026 every member moved into an
+  `estacoes_licenciadas/` folder inside the zip. The fetch now matches the
+  file name in any folder and fails if two members share it.
 - Anatel's old public "Consulta de Indicativo" was shut down after a security
   incident in March 2026. There is no other public source.
 

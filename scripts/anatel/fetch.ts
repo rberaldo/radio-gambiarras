@@ -88,6 +88,21 @@ async function fullReader(url: string, fetchImpl: typeof fetch): Promise<HttpRea
   };
 }
 
+/**
+ * Finds a member by file name, in whatever folder the archive puts it
+ * (Anatel moved every member into `estacoes_licenciadas/` in December 2026).
+ * Fails when no member, or more than one, has that name.
+ */
+export function findMember(entries: ZipEntry[], member: string): ZipEntry {
+  const matches = entries.filter((e) => e.name === member || e.name.endsWith(`/${member}`));
+  const names = entries.map((e) => e.name).join(', ');
+  if (matches.length === 0) throw new ZipError(`member ${member} not found; the archive has: ${names}`);
+  if (matches.length > 1) {
+    throw new ZipError(`member ${member} is ambiguous: ${matches.map((e) => e.name).join(', ')}`);
+  }
+  return matches[0]!;
+}
+
 export async function fetchMember(
   url = ANATEL_ZIP_URL,
   member = AMATEUR_MEMBER,
@@ -105,11 +120,7 @@ export async function fetchMember(
   }
 
   const entries = await listEntries(reader);
-  const entry = entries.find((e) => e.name === member);
-  if (!entry) {
-    const names = entries.map((e) => e.name).join(', ');
-    throw new ZipError(`member ${member} not found; the archive has: ${names}`);
-  }
+  const entry = findMember(entries, member);
   const data = await readEntry(reader, entry);
   return {
     data,

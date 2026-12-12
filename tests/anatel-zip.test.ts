@@ -182,6 +182,29 @@ describe('fetchMember', () => {
     expect(result.usedRanges).toBe(false);
   });
 
+  it('finds the member inside a folder', async () => {
+    const nested = FILES.map((f) => ({ ...f, name: `estacoes_licenciadas/${f.name}` }));
+    const server = fakeServer(buildZip(nested));
+    const result = await fetchMember('https://example.test/a.zip', 'Estacoes_Radioamador.csv', server.impl);
+    expect(result.entry.name).toBe('estacoes_licenciadas/Estacoes_Radioamador.csv');
+    expect(result.data.toString('utf8')).toBe(CSV);
+  });
+
+  it('refuses a name that appears in two folders', async () => {
+    const twice = [...FILES, { name: 'antigo/Estacoes_Radioamador.csv', content: CSV }];
+    const server = fakeServer(buildZip(twice));
+    await expect(fetchMember('https://example.test/a.zip', 'Estacoes_Radioamador.csv', server.impl)).rejects.toThrow(
+      /ambiguous/,
+    );
+  });
+
+  it('does not match a name that only ends the same way', async () => {
+    const server = fakeServer(buildZip([{ name: 'Velhas_Estacoes_Radioamador.csv', content: CSV }]));
+    await expect(fetchMember('https://example.test/a.zip', 'Estacoes_Radioamador.csv', server.impl)).rejects.toThrow(
+      /not found/,
+    );
+  });
+
   it('names the members when the one we need is missing', async () => {
     const server = fakeServer(buildZip(FILES.filter((f) => !f.name.includes('Radioamador'))));
     await expect(fetchMember('https://example.test/a.zip', 'Estacoes_Radioamador.csv', server.impl)).rejects.toThrow(

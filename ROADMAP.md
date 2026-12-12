@@ -796,7 +796,8 @@ Asked for by the user on 2026-12-06 (it was "offline use" under Ideas).
   Verified in Chromium and WebKit with the preview server stopped and the
   browser offline: every page, callsign search, APRS, repeater list and the
   map areas seen before all work; an update fetched only the changed page.
-- [ ] **M5.3 Check on real devices (user).** After deploying: install from
+- [x] **M5.3 Check on real devices (user).** Done 2026-12-12: the user
+  installed it and it worked. After deploying: install from
   Safari on the iPhone (Compartilhar → Adicionar à Tela de Início) and from
   Chrome on Android or desktop; use it in airplane mode. Watch the bottom of
   the screen in the installed iPhone app: the taskbar may sit under the home
