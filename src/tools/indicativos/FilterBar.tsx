@@ -19,9 +19,11 @@ interface Props {
   set: (changes: Partial<ToolState>) => void;
   /** Prefixes of the current state and class; a choice appears when there are several. */
   prefixes: readonly string[];
+  /** The suffix length choice; words and names list both lengths. */
+  showLength: boolean;
 }
 
-export function FilterBar({ state, set, prefixes }: Props) {
+export function FilterBar({ state, set, prefixes, showLength }: Props) {
   return (
     <fieldset class="fieldset tool-filters">
       <legend>Filtros</legend>
@@ -49,7 +51,7 @@ export function FilterBar({ state, set, prefixes }: Props) {
         </select>
       </label>
 
-      {state.licenseClass === 'AB' && (
+      {state.licenseClass === 'AB' && showLength && (
         <Segmented label="Sufixo" name="cs-length" options={LENGTH_OPTIONS} value={state.length} onChange={(length) => set({ length })} />
       )}
 

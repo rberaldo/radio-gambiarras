@@ -12,13 +12,15 @@ interface Props {
   onInput: (value: string) => void;
   placeholder: string;
   hint: ComponentChildren;
+  /** Visible label; "Buscar" unless the box takes something else (a name). */
+  label?: string;
   /** Phone keyboards: "characters" for codes such as callsigns. */
   autocapitalize?: 'off' | 'sentences' | 'words' | 'characters';
 }
 
 const isApple = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent);
 
-export function SearchField({ id, value, onInput, placeholder, hint, autocapitalize }: Props) {
+export function SearchField({ id, value, onInput, placeholder, hint, label = 'Buscar', autocapitalize }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [shortcut, setShortcut] = useState<string>();
   const hintId = `${id}-hint`;
@@ -39,7 +41,7 @@ export function SearchField({ id, value, onInput, placeholder, hint, autocapital
   return (
     <div class="tool-search">
       <label for={id} class="tool-filters__label">
-        Buscar
+        {label}
       </label>
       <input
         ref={input}

@@ -5,3 +5,5 @@ export * from './status.ts';
 export * from './view.ts';
 export * from './search.ts';
 export * from './spell.ts';
+export * from './words.ts';
+export * from './initials.ts';

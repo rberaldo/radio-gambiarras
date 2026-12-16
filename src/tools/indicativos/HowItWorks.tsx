@@ -14,6 +14,10 @@ export function HowItWorks() {
           proibidos (como SOS e a série QAA–QZZ).
         </li>
         <li>
+          Palavras e Iniciais procuram nos sufixos de todos os prefixos do estado. A lista de palavras é feita à mão e
+          não tem acentos: MAE é “mãe”, PAO é “pão”.
+        </li>
+        <li>
           Um indicativo cancelado fica reservado por um ano. Quando um indicativo some da base, ele fica marcado como
           “em quarentena”.
         </li>

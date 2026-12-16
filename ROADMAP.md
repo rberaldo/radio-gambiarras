@@ -275,7 +275,13 @@ Interface (M2.8 can start as soon as M2.1 and M2.3 are done):
     in another order), free ones first.
   Query parsing and ranking live in `src/lib/callsigns/` with tests.
   Done when: a search across all states returns in well under 100 ms.
-- [ ] **M2.11 Words and initials.** "Palavras": suffixes that spell short
+- [x] **M2.11 Words and initials.** Done 2026-12-16, tried and approved by
+  the user: a "Buscar por" control (Indicativo, Palavras, Iniciais,
+  `?modo=`) above the search box; both list across all prefixes of the
+  state, like search. Word list in `src/lib/callsigns/words.ts` (about 200,
+  accents dropped, nothing offensive or negative); initials skip particles
+  and add one letter when needed (`src/lib/callsigns/initials.ts`).
+  "Palavras": suffixes that spell short
   Portuguese words or names, from a curated list in the repository (review
   it for anything offensive). "Iniciais": the user types a name and gets
   suffixes built from its initials. Both respect the filters and the status

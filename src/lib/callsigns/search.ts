@@ -87,24 +87,32 @@ function cellFor(callsign: string, index: CallsignIndex): Cell {
   return { callsign, suffix, status: statusOf(callsign, index) };
 }
 
-export function search(raw: string, scope: SearchScope, index: CallsignIndex): SearchResult | null {
-  const query = parseQuery(raw);
-  if (!query) return null;
-
-  const matching = { 2: ALL_SUFFIXES[2].filter((s) => query.suffix.test(s)), 3: ALL_SUFFIXES[3].filter((s) => query.suffix.test(s)) };
+/**
+ * Every callsign in the scope with one of `suffixes`, requestable first;
+ * then by prefix, and the suffixes in the order given. `prefix` limits the
+ * blocks further.
+ */
+export function cellsInScope(suffixes: readonly string[], scope: SearchScope, index: CallsignIndex, prefix?: RegExp): Cell[] {
+  const byLength = { 2: suffixes.filter((s) => s.length === 2), 3: suffixes.filter((s) => s.length === 3) };
   const free: Cell[] = [];
   const other: Cell[] = [];
   for (const block of scopeBlocks(scope)) {
-    if (!query.prefix.test(block.prefix)) continue;
-    for (const suffix of matching[block.length]) {
+    if (prefix && !prefix.test(block.prefix)) continue;
+    for (const suffix of byLength[block.length]) {
       if (indexInBlock(block, suffix) < 0) continue;
       const callsign = block.prefix + suffix;
       const status = statusOf(callsign, index, isForbiddenSuffix(suffix) ? 'forbidden' : 'regular');
       (STATUS_INFO[status].requestable ? free : other).push({ callsign, suffix, status });
     }
   }
+  return [...free, ...other];
+}
 
-  return { cells: [...free, ...other], exact: query.exact ? cellFor(query.exact, index) : undefined };
+export function search(raw: string, scope: SearchScope, index: CallsignIndex): SearchResult | null {
+  const query = parseQuery(raw);
+  if (!query) return null;
+  const matching = [...ALL_SUFFIXES[2], ...ALL_SUFFIXES[3]].filter((s) => query.suffix.test(s));
+  return { cells: cellsInScope(matching, scope, index, query.prefix), exact: query.exact ? cellFor(query.exact, index) : undefined };
 }
 
 /**
