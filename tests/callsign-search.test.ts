@@ -15,6 +15,10 @@ describe('parseQuery', () => {
     expect(parseQuery('PY2A1')).toBeNull();
   });
 
+  it('treats a run of stars as one', () => {
+    expect(parseQuery('*'.repeat(40) + 'Q')?.suffix).toEqual(parseQuery('*Q')?.suffix);
+  });
+
   it('flags complete callsigns as exact', () => {
     expect(parseQuery('py2 rb')?.exact).toBe('PY2RB');
     expect(parseQuery('PY2R?')?.exact).toBeUndefined();

@@ -53,6 +53,12 @@ export interface OverlayEntry {
    * show it; approving a correction for the repeater clears it.
    */
   unverified?: boolean;
+  /**
+   * The position came from a bulk import and nobody has confirmed it, on an
+   * entry whose other data someone vouched for (an approved issue). The map
+   * calls the position "provável"; confirming the position clears it.
+   */
+  probablePosition?: true;
 }
 
 export interface OverlayFile {
@@ -114,6 +120,7 @@ export function validateOverlay(file: OverlayFile, anatelIds: ReadonlySet<string
       }
     }
     if (e.unverified !== undefined && e.unverified !== true) err('unverified só pode ser true (ou ausente)');
+    if (e.probablePosition !== undefined && (e.probablePosition !== true || e.lat === undefined)) err('probablePosition só pode ser true, e com lat e lon');
     if (e.onAirDate !== undefined && (e.onAir === undefined || !ISO_DATE.test(e.onAirDate) || Number.isNaN(Date.parse(e.onAirDate)))) {
       err('onAirDate deve ser AAAA-MM-DD e acompanhar onAir');
     }

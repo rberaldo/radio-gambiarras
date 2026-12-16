@@ -121,6 +121,14 @@ describe('applyChecks', () => {
     expect(placed).toMatchObject({ lat: -22.96, lon: -43.22 });
   });
 
+  it('clears probablePosition once a check confirms the position', () => {
+    const before = overlay({ 'PY1AA@146.610': { source: 'b', date: '2026-11-10', tone: 88.5, lat: -22.95, lon: -43.21, probablePosition: true } });
+    const kept = applyChecks(before, { 'PY1AA@146.610': { date: '2026-11-11', result: 'abriu' } }).file.entries['PY1AA@146.610']!;
+    expect(kept.probablePosition).toBe(true);
+    const placed = applyChecks(before, { 'PY1AA@146.610': { date: '2026-11-11', result: 'abriu', lat: -22.96, lon: -43.22 } }).file.entries['PY1AA@146.610']!;
+    expect(placed.probablePosition).toBeUndefined();
+  });
+
   it('marks off the air on a report, and swaps tone and DCS', () => {
     const before = overlay({ 'PY1AA@146.610': { source: 'x', date: '2026-01-01', dcs: '023', checked: '2026-10-01', checkedHow: 'teste no ar' } });
     const { file, outcomes } = applyChecks(before, {

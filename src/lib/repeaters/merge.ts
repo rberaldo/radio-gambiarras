@@ -48,7 +48,7 @@ const round3 = (n: number) => Math.round(n * 1000) / 1000;
 function apply(base: Omit<Repeater, 'shift'>, e: OverlayEntry | undefined): Repeater {
   const r: Repeater = { ...base, shift: round3(base.input - base.output) };
   if (!e) return r;
-  if (e.lat !== undefined && e.lon !== undefined) r.position = { lat: e.lat, lon: e.lon, exact: true, ...(e.unverified && { probable: true }) };
+  if (e.lat !== undefined && e.lon !== undefined) r.position = { lat: e.lat, lon: e.lon, exact: true, ...((e.unverified || e.probablePosition) && { probable: true }) };
   if (e.tone !== undefined) r.tone = e.tone;
   if (e.dcs !== undefined) r.dcs = e.dcs;
   if (e.modes) r.modes = e.modes;

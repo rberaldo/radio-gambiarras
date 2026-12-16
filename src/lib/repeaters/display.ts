@@ -42,5 +42,3 @@ export function modeBadge(r: Pick<Repeater, 'modes'>): string | undefined {
   const fm = r.modes.includes('FM') ? ['FM'] : [];
   return [...fm, ...r.modes.filter((m) => m !== 'FM')].join('+');
 }
-
-export const isOffAir = (r: Pick<Repeater, 'onAir'>) => r.onAir === false;

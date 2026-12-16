@@ -32,7 +32,8 @@ const toRegexBody = (pattern: string) => pattern.replace(/\?/g, '[A-Z]').replace
 
 /** Turns a query into prefix and suffix patterns, or null if it cannot match anything. */
 export function parseQuery(raw: string): ParsedQuery | null {
-  const q = normalize(raw);
+  // "**" means the same as "*", and each extra star makes the match far slower.
+  const q = normalize(raw).replace(/\*+/g, '*');
   if (!q || !ALLOWED.test(q)) return null;
   const wildcard = /[?*]/.test(q);
   const digitAt = q.search(/\d/);

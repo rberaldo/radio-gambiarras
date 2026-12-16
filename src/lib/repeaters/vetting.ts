@@ -180,6 +180,7 @@ export function applyChecks(file: OverlayFile, checks: Record<string, Check>): {
     if (c.lat !== undefined && c.lon !== undefined) {
       e.lat = c.lat;
       e.lon = c.lon;
+      delete e.probablePosition;
       applied.push(`posição ${c.lat}, ${c.lon}`);
     }
     if (c.modes?.length) {

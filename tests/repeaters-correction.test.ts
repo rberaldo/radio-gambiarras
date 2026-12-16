@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { FIELDS, TONE_OPTIONS, correctionUrl, missingRepeater, repeaterCorrection } from '../src/lib/repeaters/correction.ts';
-import type { Repeater } from '../src/lib/repeaters/merge.ts';
+import { mergeRepeaters, type Repeater } from '../src/lib/repeaters/merge.ts';
 import { validateOverlay, type OverlayFile } from '../src/lib/repeaters/overlay.ts';
 import { FORM_PATH, renderIssueForm } from '../scripts/repeaters/issue-form.ts';
 import { applyCorrection, correctionFromIssue, normalizeId, parseIssueBody, type FormAnswers } from '../scripts/repeaters/issue.ts';
@@ -159,6 +159,45 @@ describe('applyCorrection', () => {
     const next = applyCorrection(file, 'PY1ZZZ@147.150', { onAir: true, source: 'c', date: '2026-11-09' });
     expect(Object.keys(next.entries)).toEqual(['PY1ZZZ@147.150', 'PY2ZZZ@146.610']);
     expect(validateOverlay(next, new Set(['PY1ZZZ@147.150', 'PY2ZZZ@146.610']))).toEqual([]);
+  });
+
+  const imported: OverlayFile = {
+    format: 1,
+    entries: {
+      'PY2ZZZ@146.610': {
+        lat: -23.6,
+        lon: -46.8,
+        onAir: false,
+        onAirDate: '2026-10-05',
+        offAirUnconfirmed: true,
+        unverified: true,
+        source: 'Importação',
+        date: '2026-11-09',
+      },
+    },
+  };
+
+  it('lets an on-air report replace an unconfirmed off-air one', () => {
+    const next = applyCorrection(imported, 'PY2ZZZ@146.610', { onAir: true, onAirDate: '2026-12-16', lat: -23.5, lon: -46.7, source: 'b', date: '2026-12-16' });
+    expect(next.entries['PY2ZZZ@146.610']).toEqual({ lat: -23.5, lon: -46.7, onAir: true, onAirDate: '2026-12-16', source: 'b', date: '2026-12-16' });
+    expect(validateOverlay(next, new Set(['PY2ZZZ@146.610']))).toEqual([]);
+  });
+
+  it('credits the author and keeps an imported position probable when the issue does not confirm it', () => {
+    const next = applyCorrection(imported, 'PY2ZZZ@146.610', { tone: 88.5, source: 'b', date: '2026-12-16' });
+    const e = next.entries['PY2ZZZ@146.610']!;
+    expect(e).toMatchObject({ tone: 88.5, probablePosition: true, source: 'b', date: '2026-12-16' });
+    expect(e.unverified).toBeUndefined();
+    expect(validateOverlay(next, new Set(['PY2ZZZ@146.610']))).toEqual([]);
+    const [shown] = mergeRepeaters(
+      [{ id: 'PY2ZZZ@146.610', callsign: 'PY2ZZZ', band: '2m', output: 146.61, input: 146.01, municipio: 'São Paulo', uf: 'SP', status: 'ativa' }],
+      next,
+    );
+    expect(shown!.position?.probable).toBe(true);
+    expect(shown!.correction).toEqual({ source: 'b', date: '2026-12-16' });
+
+    const placed = applyCorrection(next, 'PY2ZZZ@146.610', { lat: -23.5, lon: -46.7, source: 'c', date: '2026-12-17' });
+    expect(placed.entries['PY2ZZZ@146.610']!.probablePosition).toBeUndefined();
   });
 });
 

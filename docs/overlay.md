@@ -49,6 +49,10 @@ merges it with Anatel's data (`src/lib/repeaters/merge.ts`).
 - `offAirUnconfirmed`: `true` on an off-air report nobody has confirmed (one
   person's view, an import); shown as "relatada". A vetting result clears it.
 - `unverified`: `true` for bulk-imported entries not yet checked (see below).
+- `probablePosition`: `true` when an approved issue vouched for an imported
+  entry but not for its imported position: the site credits the issue's
+  author and still calls the position "provável". Confirming the position
+  (an issue or the vetting sheet) clears it.
 - A repeater Anatel does not list also needs `input`, `municipio`, `uf`,
   `lat` and `lon`.
 
@@ -129,8 +133,10 @@ exports (in `private/`, never committed) with
 - Rows that say nothing beyond "FM" are skipped. Repeaters someone already
   corrected are never touched, so the script can run again safely.
 - Entries carry `"unverified": true`. The site shows their data without a
-  source line; approving a correction for the repeater clears the flag. To
-  list what still needs checking: entries with `unverified`.
+  source line; approving a correction for the repeater clears the flag (and
+  sets `probablePosition` if the correction leaves the imported position
+  unconfirmed). To list what still needs checking: entries with
+  `unverified` or `probablePosition`.
 
 Positions came next, with
 `node scripts/repeaterbook/positions.ts private/worldwide_repeaters_*.gpx`:

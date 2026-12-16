@@ -37,7 +37,7 @@ if (import.meta.main) {
   const byId = new Map(anatel.map((a) => [a.id, a]));
   const overlay = JSON.parse(await readFile('data/repeaters/overlay.json', 'utf8')) as OverlayFile;
   const rows = Object.entries(overlay.entries)
-    .filter(([, e]) => e.unverified)
+    .filter(([, e]) => e.unverified || e.probablePosition)
     .map(([id, e]) => ({ id, e, a: byId.get(id)! }))
     .filter((r) => r.a)
     .sort((x, y) => x.a.uf.localeCompare(y.a.uf) || x.a.municipio.localeCompare(y.a.municipio, 'pt') || x.a.output - y.a.output);
@@ -49,7 +49,7 @@ if (import.meta.main) {
     '',
     'Para cada uma: confirme o subtom (no ar ou com quem mantém), os modos e o local da antena.',
     'Para registrar: use "Sugerir correção" no mapa e aprove a issue (o rótulo `aprovada` tira a marca de não conferida),',
-    'ou edite `data/repeaters/overlay.json` à mão e apague `"unverified": true`. Depois gere esta lista de novo.',
+    'ou edite `data/repeaters/overlay.json` à mão e apague `"unverified": true` (ou `"probablePosition": true`, depois de conferir o local). Depois gere esta lista de novo.',
   ];
   let uf = '';
   let town = '';

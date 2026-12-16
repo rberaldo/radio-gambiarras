@@ -17,7 +17,7 @@ import {
   type TakenFile,
 } from '../../src/lib/callsigns/data.ts';
 import { brDateToIso } from '../lib/csv.ts';
-import { readJson, toJson } from '../lib/json.ts';
+import { olderThanYears, readJson, toJson } from '../lib/json.ts';
 import { readStations } from './stations.ts';
 import { DEFAULT_OUT as DEFAULT_CSV } from './fetch.ts';
 
@@ -148,8 +148,6 @@ export function updateSeeded(group: SeededGroup, now: Set<string>, today: string
 }
 
 
-const addYears = (isoDate: string, years: number) => `${Number(isoDate.slice(0, 4)) + years}${isoDate.slice(4)}`;
-
 /**
  * Adds callsigns that were taken before and are gone now, drops those that
  * came back, and drops those released more than a year ago.
@@ -163,7 +161,7 @@ export function updateReleased(
   const next = new Map(Object.entries(released));
   if (before) for (const cs of before) if (!now.has(cs) && !next.has(cs)) next.set(cs, today);
   for (const [cs, date] of next) {
-    if (now.has(cs) || addYears(date, QUARANTINE_YEARS) <= today) next.delete(cs);
+    if (now.has(cs) || olderThanYears(date, QUARANTINE_YEARS, today)) next.delete(cs);
   }
   return Object.fromEntries([...next].sort(([a], [b]) => a.localeCompare(b)));
 }

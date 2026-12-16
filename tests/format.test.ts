@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysSince, formatDate, formatDecimal, formatNumber, plural } from '../src/lib/format.ts';
+import { addYears, daysSince, formatDate, formatDecimal, formatNumber, plural } from '../src/lib/format.ts';
 
 describe('format', () => {
   it('formats numbers the Brazilian way', () => {
@@ -25,5 +25,11 @@ describe('format', () => {
   it('picks singular or plural', () => {
     expect(plural(1, 'resultado', 'resultados')).toBe('1 resultado');
     expect(plural(1234, 'resultado', 'resultados')).toBe('1.234 resultados');
+  });
+
+  it('adds years to an ISO date, moving 29 February to 1 March when needed', () => {
+    expect(addYears('2026-11-01', 1)).toBe('2027-11-01');
+    expect(addYears('2028-02-29', 1)).toBe('2029-03-01');
+    expect(addYears('2028-02-29', 4)).toBe('2032-02-29');
   });
 });

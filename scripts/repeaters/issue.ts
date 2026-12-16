@@ -144,12 +144,20 @@ export function correctionFromIssue(answers: FormAnswers, meta: IssueMeta): Pars
 
 /**
  * The overlay with a correction applied. Fields the issue leaves blank keep
- * their earlier value; a tone replaces a DCS code and vice versa.
+ * their earlier value; a tone replaces a DCS code and vice versa; a report of
+ * whether it is on the air replaces an unconfirmed off-air one. The entry is
+ * no longer an unchecked import, so the site credits the issue's author; an
+ * imported position the issue does not confirm stays "provável"
+ * (`probablePosition`).
  */
 export function applyCorrection(file: OverlayFile, id: string, entry: OverlayEntry): OverlayFile {
-  const merged: OverlayEntry = { ...file.entries[id], ...entry };
+  const before = file.entries[id];
+  const merged: OverlayEntry = { ...before, ...entry };
   if (entry.tone !== undefined) delete merged.dcs;
   if (entry.dcs !== undefined) delete merged.tone;
+  if (entry.onAir !== undefined) delete merged.offAirUnconfirmed;
+  if (before?.unverified && before.lat !== undefined && entry.lat === undefined) merged.probablePosition = true;
+  if (entry.lat !== undefined) delete merged.probablePosition;
   // The maintainer approved it, so it is no longer an unchecked import.
   delete merged.unverified;
   const entries = { ...file.entries, [id]: merged };

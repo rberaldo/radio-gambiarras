@@ -18,6 +18,14 @@ export function formatDate(iso: string): string {
   return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
 }
 
+/** An ISO date `years` later. 29 February becomes 1 March in a year without one. */
+export function addYears(iso: string, years: number): string {
+  const year = Number(iso.slice(0, 4)) + years;
+  const rest = iso.slice(4);
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  return rest === '-02-29' && !leap ? `${year}-03-01` : `${year}${rest}`;
+}
+
 /** Whole days from one ISO date to another, or to today (UTC). */
 export function daysSince(iso: string, today: Date = new Date()): number {
   const from = Date.parse(`${iso}T00:00:00Z`);

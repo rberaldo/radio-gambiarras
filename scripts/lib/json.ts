@@ -1,5 +1,6 @@
 // Reading and writing the committed data files.
 import { readFile } from 'node:fs/promises';
+import { addYears } from '../../src/lib/format.ts';
 
 /** Stable serialization, so identical data gives identical bytes (and no commit). */
 export const toJson = (value: unknown) => `${JSON.stringify(value, null, 1)}\n`;
@@ -13,8 +14,6 @@ export async function readJson<T>(path: string): Promise<T | undefined> {
     throw err;
   }
 }
-
-const addYears = (isoDate: string, years: number) => `${Number(isoDate.slice(0, 4)) + years}${isoDate.slice(4)}`;
 
 /** True once at least `years` have passed since an ISO date. */
 export function olderThanYears(isoDate: string, years: number, today: string): boolean {

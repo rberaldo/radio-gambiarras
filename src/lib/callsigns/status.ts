@@ -2,7 +2,7 @@
 // over the rules: a callsign listed as in use is taken even if the rules
 // would call it reserved.
 import { expandGroups, type ReleasedFile, type TakenFile } from './data.ts';
-import { formatDate } from '../format.ts';
+import { addYears, formatDate } from '../format.ts';
 import { classify } from './rules.ts';
 
 export type Status =
@@ -103,7 +103,7 @@ export interface FreeFrom {
 /** When a callsign in quarantine should become free, if it is in quarantine. */
 export function freeFrom(callsign: string, index: CallsignIndex): FreeFrom | undefined {
   const released = index.released.get(callsign);
-  if (released) return { date: `${Number(released.slice(0, 4)) + QUARANTINE_YEARS}${released.slice(4)}`, atLatest: false };
+  if (released) return { date: addYears(released, QUARANTINE_YEARS), atLatest: false };
   if (index.seeded.has(callsign) && index.seededUntil) return { date: index.seededUntil, atLatest: true };
   return undefined;
 }
